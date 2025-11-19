@@ -1,0 +1,44 @@
+{
+  "Upload": {
+    "Endpoint": "http://localhost:8449/ingest",
+    "ApiKey": "dev-0x8f3a9b7c2d1e4f6a9b2c3d4e5f6071829a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4",
+    "BatchSize": 500,
+    "Gzip": true,
+    "TimeoutSeconds": 30,
+    "Headers": {
+      "X-Tenant": "demo"
+    }
+  },
+  "Sources": [
+    {
+      "Name": "native-json",
+      "Path": "./logs/*.ndjson",
+      "IncludeSubdirectories": true,
+      "Format": "json"
+    },
+    {
+      "Name": "regex-app",
+      "Path": "./logs/app-*.log",
+      "Format": "regex",
+      "RegexPattern": "^(\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z)\\s+(INFO|WARN|ERROR)\\s+\\[(.+?)\\]\\s+-\\s+(.*)$",
+      "RegexFields": [
+        "timestamp",
+        "level",
+        "source",
+        "message"
+      ]
+    },
+    {
+      "Name": "csv-ops",
+      "Path": "./logs/ops/*.csv",
+      "Format": "delimited",
+      "Delimiter": ",",
+      "Columns": [
+        "timestamp",
+        "level",
+        "code",
+        "message"
+      ]
+    }
+  ]
+}

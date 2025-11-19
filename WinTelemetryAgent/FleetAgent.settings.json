@@ -1,0 +1,20 @@
+{
+  "SiemUrl": "http://192.168.1.218:8449/ingest",
+  "ApiKey": "9f33dc99ba71b5db2d345d0800b7d8adf927d8411d99f7d9",
+  "MachineId": "PC03",
+  "BatchSize": 1000,
+  "FlushSeconds": 1,
+  "MaxQueueItems": 5000,
+  "SnapshotMinutes": 2,
+  "ServicesMinutes": 1,
+  "DevicesMinutes": 1,
+  "UpdatesMinutes": 1,
+  "NetworkMinutes": 1,
+  "SecurityMinutes": 1,
+  "EventsMinutes": 1,
+  "RetryBaseSeconds": 2,
+  "RetryMaxSeconds": 60,
+  "RetryMaxAttempts": 0,
+  "RetryJitter": true,
+  "LogLevel": "Debug"
+}

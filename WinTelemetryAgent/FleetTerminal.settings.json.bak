@@ -1,0 +1,24 @@
+{
+  "Server": {
+    "BaseUrl": "http://192.168.1.218:5000",
+    "ApiKey": "9f33dc99ba71b5db2d345d0800b7d8adf927d8411d99f7d9",
+    "AgentId": "PC01",
+    "HttpTimeoutSeconds": 120
+  },
+  "Terminal": {
+    "TasksNextPath": "/terminal/tasks/next",
+    "TasksResultPath": "/terminal/tasks/result",
+    "PollIntervalSeconds": 15,
+    "TimeoutSeconds": 120,
+    "MaxOutputBytes": 65536,
+    "TempDirectory": null
+  },
+  "Uploads": {
+    "PickupPathTemplate": "/fleet/hosts/{agentId}/uploads",
+    "DownloadPathTemplate": "/fleet/hosts/{agentId}/uploads/{fileId}",
+    "AckPath": "/uploads/ack",
+    "LocalFolder": "C:\\Program Files\\IBSoft\\Telemetry_Agent\\Uploads",
+    "PollIntervalSeconds": 60,
+    "MaxRetries": 3
+  }
+}
