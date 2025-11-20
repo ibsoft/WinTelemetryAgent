@@ -13,13 +13,11 @@ namespace WinTelemetryAgent.Extensions.ScreenShot
         private const string SharedFileName = "last-screenshot.jpg";
         private const string DefaultImageFileName = "default.png";
 
-        // Optional "freshness" check for the screenshot
-        private static readonly TimeSpan MaxScreenshotAge = TimeSpan.FromMinutes(10);
-
         /// <summary>
         /// Διαβάζει το τελευταίο screenshot από τον φάκελο όπου βρίσκεται το exe (subfolder "screenshot")
-        /// και το επιστρέφει ως Base64. Αν δεν υπάρχει / είναι παλιό / αποτυγχάνει η ανάγνωση,
+        /// και το επιστρέφει ως Base64. Αν δεν υπάρχει καθόλου screenshot ή είναι unreadable/empty,
         /// γίνεται fallback σε default.png. Αν ούτε αυτό υπάρχει, επιστρέφει null.
+        /// ΔΕΝ απορρίπτει screenshot με βάση παλαιότητα.
         /// </summary>
         public static string? CaptureScreenshotBase64()
         {
@@ -29,35 +27,23 @@ namespace WinTelemetryAgent.Extensions.ScreenShot
                 var screenshotDir = Path.Combine(baseDir, ScreenshotFolderName);
                 var screenshotPath = Path.Combine(screenshotDir, SharedFileName);
 
-                // 1) Try the real screenshot
+                // 1) Try the real screenshot (no age check)
                 if (File.Exists(screenshotPath))
                 {
-                    var info = new FileInfo(screenshotPath);
-
-                    if (info.LastWriteTimeUtc < DateTime.UtcNow - MaxScreenshotAge)
+                    var bytes = SafeReadAllBytes(screenshotPath);
+                    if (bytes != null && bytes.Length > 0)
                     {
-                        Log.Warning("ScreenshotHelper: screenshot file at {Path} is too old ({LastWrite}).",
-                            screenshotPath, info.LastWriteTimeUtc);
+                        return Convert.ToBase64String(bytes);
                     }
-                    else
-                    {
-                        var bytes = SafeReadAllBytes(screenshotPath);
-                        if (bytes != null && bytes.Length > 0)
-                        {
-                            return Convert.ToBase64String(bytes);
-                        }
 
-                        Log.Warning("ScreenshotHelper: screenshot file at {Path} is empty or unreadable.",
-                            screenshotPath);
-                    }
+                    Log.Warning("ScreenshotHelper: screenshot file at {Path} is empty or unreadable.", screenshotPath);
                 }
                 else
                 {
-                    Log.Warning("ScreenshotHelper: screenshot file not found at {Path}. Falling back to default.",
-                        screenshotPath);
+                    Log.Warning("ScreenshotHelper: screenshot file not found at {Path}.", screenshotPath);
                 }
 
-                // 2) Fallback to default.png
+                // 2) Fallback to default.png ONLY because no usable screenshot was found
                 var defaultCandidate1 = Path.Combine(screenshotDir, DefaultImageFileName); // <exe>\screenshot\default.png
                 var defaultCandidate2 = Path.Combine(baseDir, DefaultImageFileName);      // <exe>\default.png
 

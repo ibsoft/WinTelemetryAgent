@@ -1,7 +1,7 @@
 {
   "SiemUrl": "http://192.168.1.218:8449/ingest",
-  "ApiKey": "9f33dc99ba71b5db2d345d0800b7d8adf927d8411d99f7d9",
-  "MachineId": "PC03",
+  "ApiKey": "flt-fe31e0735d27fc02e0396c34867d1c5c4ae0a46f731ebee2",
+  "MachineId": "PC04",
   "BatchSize": 1000,
   "FlushSeconds": 1,
   "MaxQueueItems": 5000,
