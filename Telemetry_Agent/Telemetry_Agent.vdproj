@@ -516,7 +516,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:Telemetry_Agent"
         "ProductCode" = "8:{DE35040B-EE81-4C68-BCD0-ADC15F3F5B5C}"
-        "PackageCode" = "8:{482CDB03-BFAC-4C23-999B-6865A649A539}"
+        "PackageCode" = "8:{9E5DFEAF-8B75-419A-BE89-EAEF7F6BE0B3}"
         "UpgradeCode" = "8:{1FA3E915-C339-46A6-A253-9D5D501A0C91}"
         "AspNetVersion" = "8:"
         "RestartWWWService" = "11:FALSE"
