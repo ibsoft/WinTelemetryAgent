@@ -53,16 +53,18 @@ namespace WinTelemetryAgent
             var logFile = Path.Combine(logDir, $"WinTelemetryAgent-{today}.log");
 
             var logLevel = LogLevelParser.Parse(cfg.LogLevel);
+            var tzId = string.IsNullOrWhiteSpace(cfg.TimeZoneId) ? "Europe/Athens" : cfg.TimeZoneId;
 
+            
             Log.Logger = new LoggerConfiguration()
                 .MinimumLevel.Is(logLevel)
-                .WriteTo.Console(outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+                .Enrich.WithProperty("TimeZone", tzId)
+                .WriteTo.Console(outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3} TZ={TimeZone}] {Message:lj}{NewLine}{Exception}")
                 .WriteTo.File(
                     logFile,
-                    outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3}] {Message:lj}{NewLine}{Exception}")
+                    outputTemplate: "[{Timestamp:yyyy-MM-dd HH:mm:ss.fff zzz} {Level:u3} TZ={TimeZone}] {Message:lj}{NewLine}{Exception}")
                 .CreateLogger();
-
-            // Αν LogLevel=Debug -> πλήρη exceptions, αλλιώς μόνο message
+// Αν LogLevel=Debug -> πλήρη exceptions, αλλιώς μόνο message
             LogEx.DetailedExceptions = (logLevel == LogEventLevel.Debug);
 
             try
@@ -258,6 +260,9 @@ namespace WinTelemetryAgent
             public int RetryMaxAttempts { get; init; } = 0;
             public bool RetryJitter { get; init; } = true;
 
+            public string TimeZoneId { get; init; } = "Europe/Athens";
+
+
             public string LogLevel { get; init; } = "Information";
 
             public static AgentConfig Load(string p)
@@ -355,7 +360,7 @@ namespace WinTelemetryAgent
                 string dk = ComputeKey($"{Machine}|{category}|{subtype}");
                 var doc = JsonSerializer.Serialize(new
                 {
-                    ts = DateTime.UtcNow.ToString("o"),
+                    ts = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'"),
                     machine = Machine,
                     category,
                     subtype,
@@ -475,6 +480,13 @@ namespace WinTelemetryAgent
                 if (buf.Count == 0) return;
 
                 var payload = string.Concat(buf);
+
+                // Serilog debug log with preview of the NDJSON batch
+                Log.Debug(
+                    "NDJSON batch ({Count} docs) preview: {PayloadPreview}",
+                    buf.Count,
+                    payload.Length > 4000 ? payload.Substring(0, 4000) + " ..." : payload
+                );
 
                 try
                 {

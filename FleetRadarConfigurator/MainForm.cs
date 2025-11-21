@@ -15,10 +15,12 @@ namespace FleetRadarConfigurator
         private static readonly string BaseDir = AppContext.BaseDirectory;
         private static readonly string AgentConfigPath = Path.Combine(BaseDir, "FleetAgent.settings.json");
         private static readonly string TerminalConfigPath = Path.Combine(BaseDir, "FleetTerminal.settings.json");
+        private static readonly string LogUploaderConfigPath = Path.Combine(BaseDir, "FleetLogUploader.settings.json");
 
         private TabControl tabControl = null!;
         private TabPage tabAgent = null!;
         private TabPage tabTerminal = null!;
+        private TabPage tabLogUploader = null!;
         private TabPage tabService = null!;
 
         private TextBox txtAgentJson = null!;
@@ -30,6 +32,11 @@ namespace FleetRadarConfigurator
         private Button btnLoadTerminal = null!;
         private Button btnSaveTerminal = null!;
         private Label lblTerminalPath = null!;
+
+        private TextBox txtLogUploaderJson = null!;
+        private Button btnLoadLogUploader = null!;
+        private Button btnSaveLogUploader = null!;
+        private Label lblLogUploaderPath = null!;
 
         private Label lblServiceStatus = null!;
         private Button btnServiceStart = null!;
@@ -50,6 +57,7 @@ namespace FleetRadarConfigurator
 
             LoadAgentConfig();
             LoadTerminalConfig();
+            LoadLogUploaderConfig();
             RefreshServiceStatusSafe();
         }
 
@@ -73,7 +81,7 @@ namespace FleetRadarConfigurator
 
             var lblSubtitle = new Label
             {
-                Text = "Edit JSON from the current directory (FleetAgent.settings.json / FleetTerminal.settings.json)",
+                Text = "Edit JSON from the current directory (FleetAgent.settings.json / FleetTerminal.settings.json / FleetLogUploader.settings.json)",
                 ForeColor = Color.White,
                 Font = new Font("Segoe UI", 10, FontStyle.Regular),
                 AutoSize = true,
@@ -91,14 +99,17 @@ namespace FleetRadarConfigurator
 
             tabAgent = new TabPage("Agent JSON");
             tabTerminal = new TabPage("Terminal JSON");
+            tabLogUploader = new TabPage("Log Uploader JSON");
             tabService = new TabPage("Service control");
 
             InitializeAgentTab();
             InitializeTerminalTab();
+            InitializeLogUploaderTab();
             InitializeServiceTab();
 
             tabControl.TabPages.Add(tabAgent);
             tabControl.TabPages.Add(tabTerminal);
+            tabControl.TabPages.Add(tabLogUploader);
             tabControl.TabPages.Add(tabService);
 
             Controls.Add(tabControl);
@@ -279,6 +290,94 @@ namespace FleetRadarConfigurator
             layout.Controls.Add(lblTerminalPath, 0, 2);
 
             tabTerminal.Controls.Add(layout);
+        }
+
+        private void InitializeLogUploaderTab()
+        {
+            tabLogUploader.BackColor = Color.White;
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3
+            };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 90));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 26));
+
+            var topPanel = new Panel { Dock = DockStyle.Fill };
+
+            var lbl = new Label
+            {
+                Text = "FleetLogUploader.settings.json",
+                ForeColor = Color.Black,
+                AutoSize = true,
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                Location = new Point(10, 8)
+            };
+
+            var lblHint = new Label
+            {
+                Text = "Loaded from current directory. File name must be exactly: FleetLogUploader.settings.json",
+                ForeColor = Color.DimGray,
+                AutoSize = true,
+                Font = new Font("Segoe UI", 9, FontStyle.Regular),
+                Location = new Point(12, 36)
+            };
+
+            btnLoadLogUploader = new Button
+            {
+                Text = "Reload from disk",
+                Width = 150,
+                Height = 32,
+                Location = new Point(600, 14)
+            };
+            btnLoadLogUploader.Click += (s, e) => LoadLogUploaderConfig();
+
+            btnSaveLogUploader = new Button
+            {
+                Text = "Save to disk",
+                Width = 150,
+                Height = 32,
+                Location = new Point(760, 14)
+            };
+            btnSaveLogUploader.Click += (s, e) => SaveLogUploaderConfig();
+
+            StylePrimaryButton(btnLoadLogUploader);
+            StylePrimaryButton(btnSaveLogUploader);
+
+            topPanel.Controls.Add(lbl);
+            topPanel.Controls.Add(lblHint);
+            topPanel.Controls.Add(btnLoadLogUploader);
+            topPanel.Controls.Add(btnSaveLogUploader);
+
+            txtLogUploaderJson = new TextBox
+            {
+                Multiline = true,
+                ScrollBars = ScrollBars.Both,
+                Dock = DockStyle.Fill,
+                Font = new Font("Consolas", 10),
+                BackColor = Color.White,
+                ForeColor = Color.Black,
+                BorderStyle = BorderStyle.FixedSingle,
+                AcceptsTab = true,
+                WordWrap = false
+            };
+
+            lblLogUploaderPath = new Label
+            {
+                Dock = DockStyle.Fill,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 8, FontStyle.Italic),
+                ForeColor = Color.DimGray
+            };
+
+            layout.Controls.Add(topPanel, 0, 0);
+            layout.Controls.Add(txtLogUploaderJson, 0, 1);
+            layout.Controls.Add(lblLogUploaderPath, 0, 2);
+
+            tabLogUploader.Controls.Add(layout);
         }
 
         private void InitializeServiceTab()
@@ -532,6 +631,60 @@ namespace FleetRadarConfigurator
             catch (Exception ex)
             {
                 MessageBox.Show($"Error saving FleetTerminal.settings.json:\n{ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void LoadLogUploaderConfig()
+        {
+            try
+            {
+                if (!File.Exists(LogUploaderConfigPath))
+                {
+                    txtLogUploaderJson.Text = string.Empty;
+                    lblLogUploaderPath.Text = $"File not found: {LogUploaderConfigPath}";
+                    return;
+                }
+
+                var json = File.ReadAllText(LogUploaderConfigPath);
+                txtLogUploaderJson.Text = TryFormatJson(json);
+                lblLogUploaderPath.Text = $"Loaded from: {LogUploaderConfigPath}";
+            }
+            catch (Exception ex)
+            {
+                txtLogUploaderJson.Text = string.Empty;
+                lblLogUploaderPath.Text = $"Error loading: {LogUploaderConfigPath}";
+                MessageBox.Show($"Error loading FleetLogUploader.settings.json:\n{ex.Message}", "Error",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        private void SaveLogUploaderConfig()
+        {
+            try
+            {
+                var json = txtLogUploaderJson.Text;
+
+                if (!IsValidJson(json))
+                {
+                    var result = MessageBox.Show(
+                        "Text is not valid JSON. Save anyway?",
+                        "Invalid JSON",
+                        MessageBoxButtons.YesNo,
+                        MessageBoxIcon.Warning);
+
+                    if (result != DialogResult.Yes)
+                        return;
+                }
+
+                File.WriteAllText(LogUploaderConfigPath, json);
+                lblLogUploaderPath.Text = $"Saved to: {LogUploaderConfigPath}";
+                MessageBox.Show("FleetLogUploader.settings.json saved successfully.", "Saved",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Error saving FleetLogUploader.settings.json:\n{ex.Message}", "Error",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
