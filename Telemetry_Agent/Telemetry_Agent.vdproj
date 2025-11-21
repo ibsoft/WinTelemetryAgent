@@ -16,6 +16,12 @@
     {
         "Entry"
         {
+        "MsmKey" = "8:_0BB2B09AED3B4D24BE4760B624A265D7"
+        "OwnerKey" = "8:_UNDEFINED"
+        "MsmSig" = "8:_UNDEFINED"
+        }
+        "Entry"
+        {
         "MsmKey" = "8:_1E0BEA7BDD3248E1A8E40ED099542CCE"
         "OwnerKey" = "8:_UNDEFINED"
         "MsmSig" = "8:_UNDEFINED"
@@ -195,6 +201,26 @@
         }
         "File"
         {
+            "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_0BB2B09AED3B4D24BE4760B624A265D7"
+            {
+            "SourcePath" = "8:..\\WinTelemetryAgent\\Extensions\\LogUploader\\FleetLogUploader.settings.json"
+            "TargetName" = "8:FleetLogUploader.settings.json"
+            "Tag" = "8:"
+            "Folder" = "8:_15150B57D3D94B99BF1318142F74CE19"
+            "Condition" = "8:"
+            "Transitive" = "11:FALSE"
+            "Vital" = "11:TRUE"
+            "ReadOnly" = "11:FALSE"
+            "Hidden" = "11:FALSE"
+            "System" = "11:FALSE"
+            "Permanent" = "11:FALSE"
+            "SharedLegacy" = "11:FALSE"
+            "PackageAs" = "3:1"
+            "Register" = "3:1"
+            "Exclude" = "11:FALSE"
+            "IsDependency" = "11:FALSE"
+            "IsolateTo" = "8:"
+            }
             "{1FB2D0AE-D3B9-43D4-B9DD-F88EC61E35DE}:_1E0BEA7BDD3248E1A8E40ED099542CCE"
             {
             "SourcePath" = "8:..\\WinTelemetryAgent\\README.txt"
@@ -516,7 +542,7 @@
         "Name" = "8:Microsoft Visual Studio"
         "ProductName" = "8:Telemetry_Agent"
         "ProductCode" = "8:{DE35040B-EE81-4C68-BCD0-ADC15F3F5B5C}"
-        "PackageCode" = "8:{9E5DFEAF-8B75-419A-BE89-EAEF7F6BE0B3}"
+        "PackageCode" = "8:{16BC9D45-F96D-4A83-9B0D-8CD478A78CA2}"
         "UpgradeCode" = "8:{1FA3E915-C339-46A6-A253-9D5D501A0C91}"
         "AspNetVersion" = "8:"
         "RestartWWWService" = "11:FALSE"
